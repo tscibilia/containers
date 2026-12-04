@@ -302,6 +302,8 @@ jobs:
       - name: Generate Token
         uses: $/.github/actions/app-token
         id: app-token
+        with:
+          access-id: ${{ vars.AKEYLESS_ACCESS_ID }}
 
       - name: Get App Options
         uses: $/.github/actions/app-options

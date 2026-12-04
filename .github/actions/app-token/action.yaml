@@ -3,6 +3,11 @@
 name: App Token
 description: Mint a GitHub App token from aKeyless via OIDC
 
+inputs:
+  access-id:
+    description: aKeyless access ID
+    required: true
+
 outputs:
   token:
     description: GitHub App token
@@ -15,7 +20,7 @@ runs:
       id: load-secrets
       uses: akeyless-community/akeyless-github-action@a24ec175da29f6d0b6856c4bb4190d819973ece6 # v1.3.2
       with:
-        access-id: ${{ vars.AKEYLESS_ACCESS_ID }}
+        access-id: ${{ inputs.access-id }}
         access-type: jwt
         static-secrets: |
           - name: "/kubernetes/actions-runner"
