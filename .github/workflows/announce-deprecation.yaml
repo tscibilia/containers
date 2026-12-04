@@ -24,6 +24,8 @@ jobs:
       - name: Generate Token
         uses: $/.github/actions/app-token
         id: app-token
+        with:
+          access-id: ${{ vars.AKEYLESS_ACCESS_ID }}
 
       - name: Extract Deprecation Details
         id: details
