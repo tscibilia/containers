@@ -15,9 +15,8 @@ variable "OPENCODE_VERSION" {
 }
 
 variable "OMP_VERSION" {
-  // Pinned: omp >= 19.2 rejects pi-memini's @earendil-works/pi-tui import (#56).
   // renovate: datasource=npm depName=@oh-my-pi/pi-coding-agent
-  default = "19.1.1"
+  default = "19.4.2"
 }
 
 variable "MISE_VERSION" {
@@ -36,7 +35,7 @@ variable "BUN_VERSION" {
 
 variable "PI_MEMINI_VERSION" {
   // renovate: datasource=npm depName=@eleboucher/pi-memini
-  default = "0.7.39"
+  default = "0.7.42"
 }
 
 variable "SOURCE" {
