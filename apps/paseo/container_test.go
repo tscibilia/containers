@@ -27,6 +27,7 @@ func Test(t *testing.T) {
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/opencode", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/omp", "plugin", "list")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/mise", "--version")
+	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/mise", "exec", "--", "node", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/bin/git", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/bin/rg", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/kubectl", "version", "--client")

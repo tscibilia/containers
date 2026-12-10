@@ -136,7 +136,10 @@ RUN mkdir -p /opt/mise /tmp/mise-cache /tmp/mise-state /etc/mise \
     && kustomize version \
     && sops --version
 
+# Tools in the system config (/etc/mise/config.toml) resolve against the system installs
+# dir; without this, runtime shims try a system install, which refuses core backends.
 ENV MISE_DATA_DIR=/home/paseo/.local/share/mise \
+    MISE_SYSTEM_DATA_DIR=/opt/mise \
     MISE_CACHE_DIR=/home/paseo/.cache/mise \
     MISE_STATE_DIR=/home/paseo/.local/state/mise
 
