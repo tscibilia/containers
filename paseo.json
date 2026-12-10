@@ -1,5 +1,5 @@
 {
   "worktree": {
-    "setup": ["mise trust", "mise install"]
+    "setup": ["mise trust --yes", "mise install"]
   }
 }

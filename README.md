@@ -14,9 +14,11 @@ Standalone image build repo for `tscibilia`. The automation is the same shape as
 | `timescaledb-18` | `ghcr.io/tscibilia/timescaledb-18` | [`timescale/timescaledb`](https://github.com/timescale/timescaledb) |
 
 `paseo` is a child of the upstream daemon image. It adds OMP, OpenCode, Bun,
-Node, Python/uv, Go, mise, akeyless, ansible-core, the home-ops toolset, and
-third-party agent skills (`mattpocock/skills`, `unlazy`) so the in-cluster
-daemon can run agents and validate repositories.
+Node, mise, akeyless, gh, and third-party agent skills (`mattpocock/skills`,
+`unlazy`) so the in-cluster daemon can run agents. It bakes no toolchain: each
+workspace's `.mise.toml` installs its own tools into the persistent home, and a
+required Paseo plugin wraps every agent and terminal launch with that install
+(see #81).
 
 `timescaledb-18` is a CNPG image-volume extension image: a `scratch` image with
 the full TSL TimescaleDB libraries and extension files for PostgreSQL 18 on
@@ -43,8 +45,10 @@ Dependencies covered:
 
 - `docker-bake.hcl`: upstream paseo image, Bun, OpenCode, OMP, pi-memini, mise,
   and the timescaledb release
-- `Dockerfile`: akeyless CLI, `mattpocock/skills`, `unlazy`
-- `apps/paseo/mise.toml` and `.mise/config.toml`: all mise tools
+- `Dockerfile`: akeyless CLI, gh, `mattpocock/skills`, `unlazy`
+- `apps/paseo/plugins/mise-ensure` and `apps/paseo/paseo-mise-ensure.sh`:
+  per-workspace mise provisioning
+- `.mise/config.toml`: all mise tools
 - `go.mod` and GitHub Actions
 
 App updates auto-merge after CI passes. The release workflow rebuilds the

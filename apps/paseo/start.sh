@@ -38,6 +38,17 @@ if [[ -f "${PASEO_HOME}/config.json" ]] && jq -e . "${PASEO_HOME}/config.json" >
 else
   install -m 600 /etc/paseo/paseo.json "${PASEO_HOME}/config.json"
 fi
+
+# Always register the image's per-workspace provisioner. It is required, so the
+# daemon fails closed at startup if the plugin cannot load, and every agent and
+# terminal launch is guaranteed to run the mise install wrap.
+jq --arg path "/opt/paseo-plugins/mise-ensure" '
+  .pluginsEnabled = true
+  | .plugins = ((.plugins // {}) + {
+      "mise-ensure": {source: "directory", path: $path, enabled: true, required: true}
+    })
+' "${PASEO_HOME}/config.json" > "${PASEO_HOME}/config.json.next"
+mv -f "${PASEO_HOME}/config.json.next" "${PASEO_HOME}/config.json"
 install -m 600 /etc/paseo/opencode.json "${OPENCODE_CONFIG_DIR}/opencode.json"
 install -m 600 /etc/paseo/omp-config.yml "${OMP_CONFIG_DIR}/config.yml"
 install -m 600 /etc/paseo/omp-models.yml "${OMP_CONFIG_DIR}/models.yml"
@@ -101,6 +112,13 @@ if [ -d /opt/agents-skills ]; then
     done
     install -m 600 /opt/agents-skills/.lock.json "${HOME}/.agents/skills/.image-lock.json"
   fi
+fi
+
+# The daemon runtime must be the base image's node, never a PVC mise shim.
+node_bin="$(command -v node || true)"
+if [[ "${node_bin}" != "/usr/local/bin/node" ]]; then
+  echo "[paseo] FATAL: node resolves to '${node_bin:-nothing}', expected /usr/local/bin/node" >&2
+  exit 1
 fi
 
 # Paseo's base entrypoint hashes PASEO_PASSWORD, prepares HOME, and drops to

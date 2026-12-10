@@ -11,6 +11,8 @@ ARG OPENCODE_VERSION
 ARG OMP_VERSION
 ARG MISE_VERSION
 ARG PI_MEMINI_VERSION
+# renovate: datasource=github-releases depName=cli/cli
+ARG GH_VERSION=2.106.1
 # renovate: datasource=custom.akeyless depName=akeyless-cli
 ARG AKEYLESS_VERSION=1.157.0
 # renovate: datasource=github-tags depName=mattpocock/skills
@@ -47,6 +49,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ripgrep \
       tk-dev \
       unzip \
+      util-linux \
       xz-utils \
       zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -62,6 +65,17 @@ RUN case "${TARGETARCH}" in \
     && tar -xJf /tmp/mise.tar.xz -C /tmp \
     && install /tmp/mise/bin/mise /usr/local/bin/mise \
     && rm -rf /tmp/mise /tmp/mise.tar.xz
+
+RUN case "${TARGETARCH}" in \
+      'amd64') GH_ARCH='amd64' ;; \
+      'arm64') GH_ARCH='arm64' ;; \
+      *) echo "unsupported arch ${TARGETARCH}" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${GH_ARCH}.tar.gz" -o /tmp/gh.tar.gz \
+    && tar -xzf /tmp/gh.tar.gz -C /tmp \
+    && install "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}/bin/gh" /usr/local/bin/gh \
+    && rm -rf /tmp/gh.tar.gz "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}" \
+    && gh --version
 
 RUN case "${TARGETARCH}" in \
       'amd64') AKEYLESS_ARCH='amd64' ;; \
@@ -104,7 +118,7 @@ ENV BUN_INSTALL=/opt/bun \
     HOME=/home/paseo \
     PASEO_HOME=/home/paseo/.paseo
 
-ENV PATH=/home/paseo/.local/share/mise/shims:/opt/mise/shims:/opt/bun/bin:/usr/local/bin:/usr/bin:/bin
+ENV PATH=/usr/local/bin:/opt/bun/bin:/home/paseo/.local/share/mise/shims:/usr/bin:/bin
 
 RUN bun add -g \
       "@oh-my-pi/pi-coding-agent@${OMP_VERSION}" \
@@ -112,36 +126,14 @@ RUN bun add -g \
     && omp --version \
     && opencode --version
 
-COPY mise.toml /etc/mise/config.toml
-
-ENV MISE_DATA_DIR=/opt/mise \
-    MISE_CACHE_DIR=/tmp/mise-cache \
-    MISE_STATE_DIR=/tmp/mise-state
-
-RUN mkdir -p /opt/mise /tmp/mise-cache /tmp/mise-state /etc/mise \
-    && cd /etc/mise \
-    && mise trust \
-    && mise install \
-    && mise reshim \
-    && for bin in \
-         actionlint age ansible ansible-galaxy ansible-playbook cilium flate flux gh go gofmt gum helm helmfile jq just \
-         kopiur kubectl kubectl-browse-pvc kustomize lefthook minijinja-cli node npm npx oxfmt pip \
-         pip3 pnpm python python3 rg shellcheck sops talosctl uv yamlls yq zizmor; do \
-         path="$(mise which "$bin" 2>/dev/null)" || continue; \
-         ln -sf "$path" "/opt/mise/shims/$bin"; \
-       done \
-    && ln -sf "$(mise which kopiur)" /opt/mise/shims/kubectl-kopiur \
-    && kubectl version --client \
-    && flux version --client \
-    && kustomize version \
-    && sops --version
-
-# Tools in the system config (/etc/mise/config.toml) resolve against the system installs
-# dir; without this, runtime shims try a system install, which refuses core backends.
+# No toolchain is baked. Repos install their own tools through mise into the
+# persistent home. /usr/local/bin stays first on PATH so the base image's node
+# is the daemon runtime and a workspace mise shim can never shadow it.
 ENV MISE_DATA_DIR=/home/paseo/.local/share/mise \
-    MISE_SYSTEM_DATA_DIR=/opt/mise \
     MISE_CACHE_DIR=/home/paseo/.cache/mise \
-    MISE_STATE_DIR=/home/paseo/.local/state/mise
+    MISE_STATE_DIR=/home/paseo/.local/state/mise \
+    MISE_NOT_FOUND_AUTO_INSTALL=false \
+    MISE_NOT_FOUND_SYSTEM_FALLBACK=false
 
 ENV HOME=/opt/omp-home
 RUN mkdir -p /opt/omp-home \
@@ -157,6 +149,12 @@ COPY omp /opt/omp
 RUN chown -R 1000:1000 /opt/omp
 COPY opencode /opt/opencode
 RUN chown -R 1000:1000 /opt/opencode
+# The per-workspace provisioner: a required Paseo plugin that wraps every agent
+# and terminal launch, plus the executable it selects.
+COPY paseo-mise-ensure.sh /usr/local/bin/paseo-mise-ensure
+COPY plugins /opt/paseo-plugins
+RUN chmod 0755 /usr/local/bin/paseo-mise-ensure \
+    && chown -R 1000:1000 /opt/paseo-plugins
 COPY start.sh /usr/local/bin/paseo-start
 RUN chmod 0755 /usr/local/bin/paseo-start \
     && chown -R 1000:1000 /home/paseo

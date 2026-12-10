@@ -10,6 +10,9 @@ func Test(t *testing.T) {
 	image := helpers.GetTestImage("ghcr.io/tscibilia/paseo:rolling")
 
 	helpers.RequireFileExists(t, image, "/usr/local/bin/paseo-start")
+	helpers.RequireFileExists(t, image, "/usr/local/bin/paseo-mise-ensure")
+	helpers.RequireFileExists(t, image, "/opt/paseo-plugins/mise-ensure/paseo-plugin.json")
+	helpers.RequireFileExists(t, image, "/opt/paseo-plugins/mise-ensure/index.server.ts")
 	helpers.RequireFileExists(t, image, "/opt/omp-plugins/omp-plugins.lock.json")
 	helpers.RequireFileExists(t, image, "/opt/omp/RULES.md")
 	helpers.RequireFileExists(t, image, "/opt/omp/hooks/pre/secret-guard.ts")
@@ -27,20 +30,14 @@ func Test(t *testing.T) {
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/opencode", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/omp", "plugin", "list")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/mise", "--version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/mise", "exec", "--", "node", "--version")
+	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/node", "--version")
+	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/gh", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/bin/git", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/bin/rg", "--version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/kubectl", "version", "--client")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/flux", "version", "--client")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/kustomize", "version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/sops", "--version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/node", "--version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/pnpm", "--version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/python", "--version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/go", "version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/minijinja-cli", "--version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/ansible-playbook", "--version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/kubectl-browse-pvc", "--version")
-	helpers.RequireCommandSucceeds(t, image, nil, "/opt/mise/shims/kubectl-kopiur", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/akeyless", "--version")
+
+	// The daemon must resolve node to the base image binary, never a mise shim.
+	helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", `test "$(command -v node)" = /usr/local/bin/node`)
+	// No baked toolchain: repos provision their own tools through mise.
+	helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", "test ! -e /opt/mise")
 }

@@ -1,0 +1,8 @@
+{
+  "id": "mise-ensure",
+  "name": "Per-workspace mise provisioning",
+  "description": "Installs the workspace's mise tools before agents and terminals start.",
+  "requirements": {
+    "paseo": ">=0.20.3"
+  }
+}
