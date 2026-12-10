@@ -1,7 +1,9 @@
 *
 !start.sh
-!mise.toml
+!paseo-mise-ensure.sh
 !omp
 !omp/**
 !opencode
 !opencode/**
+!plugins
+!plugins/**
