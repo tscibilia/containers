@@ -40,4 +40,46 @@ func Test(t *testing.T) {
 	helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", `test "$(command -v node)" = /usr/local/bin/node`)
 	// No baked toolchain: repos provision their own tools through mise.
 	helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", "test ! -e /opt/mise")
+
+	t.Run("start bootstraps config with PVC shims on PATH", func(t *testing.T) {
+		helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", `
+set -euo pipefail
+root=$(mktemp -d)
+mkdir -p "$root/shim"
+printf '#!/bin/sh\nexit 1\n' > "$root/shim/jq"
+printf '#!/bin/sh\nexit 1\n' > "$root/shim/node"
+chmod +x "$root/shim/jq" "$root/shim/node"
+export PATH="$root/shim:/usr/local/bin:/opt/bun/bin:/usr/bin:/bin"
+export HOME="$root/home" PASEO_HOME="$root/paseo" PASEO_WORKTREES_DIR="$root/worktrees"
+export PASEO_PASSWORD=test LITELLM_API_KEY=test GH_TOKEN=test MEMINI_API_KEY=test
+export PASEO_START_CHECK=1
+/usr/local/bin/paseo-start
+test -f "$PASEO_HOME/config.json"
+/usr/bin/jq -e '
+  .pluginsEnabled == true
+  and .plugins["mise-ensure"].source == "directory"
+  and .plugins["mise-ensure"].path == "/opt/paseo-plugins/mise-ensure"
+  and .plugins["mise-ensure"].enabled == true
+  and (.plugins["mise-ensure"] | has("required") | not)
+' "$PASEO_HOME/config.json" >/dev/null
+validate_config() {
+  /usr/local/bin/node --input-type=module -e '
+import { PersistedConfigSchema } from "/usr/local/lib/node_modules/@getpaseo/server/dist/server/server/persisted-config.js";
+import { readFileSync } from "node:fs";
+const cfg = JSON.parse(readFileSync(process.argv[1], "utf8"));
+const r = PersistedConfigSchema.safeParse(cfg);
+if (!r.success) {
+  console.error(r.error.issues.map(i => i.path.join(".") + ": " + i.message).join("\n"));
+  process.exit(1);
+}
+' "$1"
+}
+validate_config "$PASEO_HOME/config.json"
+/usr/bin/jq '.plugins["mise-ensure"].required = true' "$PASEO_HOME/config.json" > "$root/invalid.json"
+if validate_config "$root/invalid.json" >/dev/null 2>&1; then
+  echo "schema accepted required" >&2
+  exit 1
+fi
+`)
+	})
 }

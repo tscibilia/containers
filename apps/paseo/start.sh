@@ -25,7 +25,7 @@ mkdir -p \
   "${HOME}/.akeyless/profiles" \
   "${HOME}/.cache" \
   "${HOME}/.local/share" \
-  /workspace/worktrees
+  "${PASEO_WORKTREES_DIR:-/workspace/worktrees}"
 
 # Merge UI-installed plugin keys from the PVC's config.json into the GitOps
 # copy. Declared keys win; a corrupt live file falls back to the plain install.
@@ -128,6 +128,10 @@ node_bin="$(command -v node || true)"
 if [[ "${node_bin}" != "/usr/local/bin/node" ]]; then
   echo "[paseo] FATAL: node resolves to '${node_bin:-nothing}', expected /usr/local/bin/node" >&2
   exit 1
+fi
+
+if [[ "${PASEO_START_CHECK:-0}" == "1" ]]; then
+  exit 0
 fi
 
 # Paseo's base entrypoint hashes PASEO_PASSWORD, prepares HOME, and drops to
