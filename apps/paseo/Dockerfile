@@ -12,9 +12,9 @@ ARG OMP_VERSION
 ARG MISE_VERSION
 ARG PI_MEMINI_VERSION
 # renovate: datasource=github-releases depName=cli/cli
-ARG GH_VERSION=2.106.1
+ARG GH_VERSION=2.107.0
 # renovate: datasource=custom.akeyless depName=akeyless-cli
-ARG AKEYLESS_VERSION=1.157.0
+ARG AKEYLESS_VERSION=1.158.0
 # renovate: datasource=github-tags depName=mattpocock/skills
 ARG MATTPOCOCK_SKILLS_VERSION=v1.3.2
 # The build fetches the pinned commit below, never the moving branch.
