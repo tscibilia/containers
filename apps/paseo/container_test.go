@@ -45,12 +45,17 @@ func Test(t *testing.T) {
 		helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", `
 set -euo pipefail
 root=$(mktemp -d)
-mkdir -p "$root/shim"
+mkdir -p "$root/shim" "$root/etc/paseo"
 printf '#!/bin/sh\nexit 1\n' > "$root/shim/jq"
 printf '#!/bin/sh\nexit 1\n' > "$root/shim/node"
+printf '{}' > "$root/etc/paseo/paseo.json"
+printf '{}' > "$root/etc/paseo/opencode.json"
+printf '{}\n' > "$root/etc/paseo/omp-config.yml"
+printf '{}\n' > "$root/etc/paseo/omp-models.yml"
+printf 'test\n' > "$root/etc/paseo/signing_key"
 chmod +x "$root/shim/jq" "$root/shim/node"
 export PATH="$root/shim:/usr/local/bin:/opt/bun/bin:/usr/bin:/bin"
-export HOME="$root/home" PASEO_HOME="$root/paseo" PASEO_WORKTREES_DIR="$root/worktrees"
+export HOME="$root/home" PASEO_HOME="$root/paseo" PASEO_WORKTREES_DIR="$root/worktrees" PASEO_CONFIG_DIR="$root/etc/paseo"
 export PASEO_PASSWORD=test LITELLM_API_KEY=test GH_TOKEN=test MEMINI_API_KEY=test
 export PASEO_START_CHECK=1
 /usr/local/bin/paseo-start

@@ -13,6 +13,7 @@ agent_path="${PATH}"
 export PATH="/usr/local/bin:/usr/bin:/bin"
 
 export PASEO_HOME="${PASEO_HOME:-/home/paseo/.paseo}"
+PASEO_CONFIG_DIR="${PASEO_CONFIG_DIR:-/etc/paseo}"
 OPENCODE_CONFIG_DIR="${HOME}/.config/opencode"
 OMP_CONFIG_DIR="${HOME}/.omp/agent"
 
@@ -38,10 +39,10 @@ if [[ -f "${PASEO_HOME}/config.json" ]] && jq -e . "${PASEO_HOME}/config.json" >
         | with_entries(select(.value != null))
         | with_entries(select($gitops[.key] == null))
       )
-  ' /etc/paseo/paseo.json "${PASEO_HOME}/config.json" > "${PASEO_HOME}/config.json.next"
+  ' "${PASEO_CONFIG_DIR}/paseo.json" "${PASEO_HOME}/config.json" > "${PASEO_HOME}/config.json.next"
   mv -f "${PASEO_HOME}/config.json.next" "${PASEO_HOME}/config.json"
 else
-  install -m 600 /etc/paseo/paseo.json "${PASEO_HOME}/config.json"
+  install -m 600 "${PASEO_CONFIG_DIR}/paseo.json" "${PASEO_HOME}/config.json"
 fi
 
 # Always register the image's per-workspace provisioner. Paseo 0.20.3 has no
@@ -58,10 +59,10 @@ jq --arg path "${plugin_dir}" '
     })
 ' "${PASEO_HOME}/config.json" > "${PASEO_HOME}/config.json.next"
 mv -f "${PASEO_HOME}/config.json.next" "${PASEO_HOME}/config.json"
-install -m 600 /etc/paseo/opencode.json "${OPENCODE_CONFIG_DIR}/opencode.json"
-install -m 600 /etc/paseo/omp-config.yml "${OMP_CONFIG_DIR}/config.yml"
-install -m 600 /etc/paseo/omp-models.yml "${OMP_CONFIG_DIR}/models.yml"
-install -m 600 /etc/paseo/signing_key "${HOME}/.ssh/paseo_signing"
+install -m 600 "${PASEO_CONFIG_DIR}/opencode.json" "${OPENCODE_CONFIG_DIR}/opencode.json"
+install -m 600 "${PASEO_CONFIG_DIR}/omp-config.yml" "${OMP_CONFIG_DIR}/config.yml"
+install -m 600 "${PASEO_CONFIG_DIR}/omp-models.yml" "${OMP_CONFIG_DIR}/models.yml"
+install -m 600 "${PASEO_CONFIG_DIR}/signing_key" "${HOME}/.ssh/paseo_signing"
 
 # Reinstall host agent policy from the image: RULES.md for OMP and OpenCode,
 # plus the shared secret-guard hook and plugin.
