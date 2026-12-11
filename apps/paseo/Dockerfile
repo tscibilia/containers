@@ -149,8 +149,8 @@ COPY omp /opt/omp
 RUN chown -R 1000:1000 /opt/omp
 COPY opencode /opt/opencode
 RUN chown -R 1000:1000 /opt/opencode
-# The per-workspace provisioner: a required Paseo plugin that wraps every agent
-# and terminal launch, plus the executable it selects.
+# The per-workspace provisioner: a Paseo plugin that wraps every agent and
+# terminal launch, plus the executable it selects.
 COPY paseo-mise-ensure.sh /usr/local/bin/paseo-mise-ensure
 COPY plugins /opt/paseo-plugins
 RUN chmod 0755 /usr/local/bin/paseo-mise-ensure \

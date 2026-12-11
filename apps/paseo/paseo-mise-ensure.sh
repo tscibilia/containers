@@ -31,7 +31,7 @@ find_mise_config() {
       fi
     done
     [[ "${dir}" == "/" ]] && return 1
-    dir="$(dirname "${dir}")"
+    dir="$(/usr/bin/dirname "${dir}")"
   done
 }
 
@@ -39,25 +39,25 @@ config="$(find_mise_config "${PWD}")" || config=""
 
 if [[ -n "${config}" ]]; then
   state_dir="${MISE_STATE_DIR:-${HOME}/.local/state/mise}"
-  mkdir -p "${state_dir}"
-  lock="${state_dir}/paseo-mise-ensure.$(printf '%s' "${config}" | sha256sum | cut -d' ' -f1).lock"
+  /usr/bin/mkdir -p "${state_dir}"
+  lock="${state_dir}/paseo-mise-ensure.$(printf '%s' "${config}" | /usr/bin/sha256sum | /usr/bin/cut -d' ' -f1).lock"
   # Serialize installs per config so concurrent agents do not race the same tree.
   exec 9>"${lock}"
-  flock 9
+  /usr/bin/flock 9
 
   echo "[mise-ensure] trusting ${config}" >&2
-  if ! mise trust --yes "${config}" >&2; then
+  if ! /usr/local/bin/mise trust --yes "${config}" >&2; then
     echo "[mise-ensure] mise trust failed for ${config}" >&2
     exit 1
   fi
 
   echo "[mise-ensure] installing tools for ${config}" >&2
-  if ! mise install >&2; then
+  if ! /usr/local/bin/mise install >&2; then
     echo "[mise-ensure] mise install failed for ${config}" >&2
     exit 1
   fi
 
-  flock -u 9
+  /usr/bin/flock -u 9
 fi
 
 exec "$@"
