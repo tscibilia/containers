@@ -6,7 +6,7 @@ variable "APP" {
 
 variable "VERSION" {
   // renovate: datasource=github-releases depName=timescale/timescaledb
-  default = "2.32.2"
+  default = "2.32.3"
 }
 
 variable "PG_MAJOR" {
