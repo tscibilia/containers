@@ -69,9 +69,9 @@ replacement.
   governing mise config, takes a per-config `flock`, runs
   `mise trust --yes <config>` and `mise install`, then `exec`s the harness. A
   failed trust or install fails the launch.
-- `start.sh` registers the plugin in `config.json` with
-  `enabled: true, required: true`, so the daemon fails closed at startup if the
-  plugin cannot load and cannot silently fall back to unwrapped launches.
+- `start.sh` registers the plugin in `config.json` with `enabled: true` and
+  exits if the plugin is missing from the image. Paseo 0.20.3 has no
+  required-plugin key, so a plugin that fails to load cannot fail the daemon.
 - `paseo.json` keeps `worktree.setup = [mise trust --yes, mise install]` as a
   warmup for new worktrees; it is no longer the guarantee.
 - The base image's `/usr/local/bin/node` stays first on `PATH`, and `start.sh`
@@ -96,6 +96,10 @@ replacement.
   `not_found_system_fallback = false`, so a missing tool fails loudly instead
   of auto-installing or silently running a system binary (the failure mode
   that crash-looped the daemon).
+- Bootstrap from the image: `start.sh` runs with
+  `PATH=/usr/local/bin:/usr/bin:/bin` and restores the shim `PATH` before
+  exec, so a PVC shim cannot shadow the `jq` it needs before any repo config
+  exists.
 
 ## Paseo plugins (deployment, not image)
 
@@ -103,8 +107,8 @@ Paseo plugins are versioned against Paseo and live on the daemon, so they belong
 in the deployment/PVC, not the toolchain image. Pin them and guarantee their
 presence at start.
 
-- `mise-ensure` - shipped in the image and auto-registered by `start.sh` as a
-  required plugin; do not list it in the deployment's `plugins.json`.
+- `mise-ensure` - shipped in the image and auto-registered by `start.sh`; do
+  not list it in the deployment's `plugins.json`.
 - `paseo-agent-env` - project env injection, optional (see above).
 - `better-paseo` - client UI plugin.
 - `secure-input` - safe secret entry.

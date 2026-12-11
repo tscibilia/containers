@@ -7,6 +7,11 @@ umask 077
 : "${GH_TOKEN:?GH_TOKEN must be set and non-empty}"
 : "${MEMINI_API_KEY:?MEMINI_API_KEY must be set and non-empty}"
 
+# The PVC's mise shims precede /usr/bin, so a workspace pin can shadow the
+# image's bootstrap tools; resolve those from the image, then restore PATH.
+agent_path="${PATH}"
+export PATH="/usr/local/bin:/usr/bin:/bin"
+
 export PASEO_HOME="${PASEO_HOME:-/home/paseo/.paseo}"
 OPENCODE_CONFIG_DIR="${HOME}/.config/opencode"
 OMP_CONFIG_DIR="${HOME}/.omp/agent"
@@ -39,13 +44,17 @@ else
   install -m 600 /etc/paseo/paseo.json "${PASEO_HOME}/config.json"
 fi
 
-# Always register the image's per-workspace provisioner. It is required, so the
-# daemon fails closed at startup if the plugin cannot load, and every agent and
-# terminal launch is guaranteed to run the mise install wrap.
-jq --arg path "/opt/paseo-plugins/mise-ensure" '
+# Always register the image's per-workspace provisioner. Paseo 0.20.3 has no
+# "required" plugin key, so fail here if the image is missing the plugin.
+plugin_dir=/opt/paseo-plugins/mise-ensure
+[[ -f "${plugin_dir}/paseo-plugin.json" ]] || {
+  echo "[paseo] FATAL: missing ${plugin_dir}" >&2
+  exit 1
+}
+jq --arg path "${plugin_dir}" '
   .pluginsEnabled = true
   | .plugins = ((.plugins // {}) + {
-      "mise-ensure": {source: "directory", path: $path, enabled: true, required: true}
+      "mise-ensure": {source: "directory", path: $path, enabled: true}
     })
 ' "${PASEO_HOME}/config.json" > "${PASEO_HOME}/config.json.next"
 mv -f "${PASEO_HOME}/config.json.next" "${PASEO_HOME}/config.json"
@@ -123,4 +132,5 @@ fi
 
 # Paseo's base entrypoint hashes PASEO_PASSWORD, prepares HOME, and drops to
 # uid 1000. Keep that behavior instead of starting the daemon directly.
+export PATH="${agent_path}"
 exec /usr/local/bin/paseo-docker-entrypoint
