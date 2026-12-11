@@ -80,9 +80,10 @@ if (!r.success) {
 ' "$1"
 }
 validate_config "$PASEO_HOME/config.json"
-/usr/bin/jq '.plugins["mise-ensure"].required = true' "$PASEO_HOME/config.json" > "$root/invalid.json"
+# Strictness probe uses a never-schema'd key: upstream made "required" optional in 0.20.4.
+/usr/bin/jq '.plugins["mise-ensure"].bogusKey = true' "$PASEO_HOME/config.json" > "$root/invalid.json"
 if validate_config "$root/invalid.json" >/dev/null 2>&1; then
-  echo "schema accepted required" >&2
+  echo "schema accepted unknown plugin key" >&2
   exit 1
 fi
 `)
