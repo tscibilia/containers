@@ -67,17 +67,22 @@ test -f "$PASEO_HOME/config.json"
   and .plugins["mise-ensure"].enabled == true
   and (.plugins["mise-ensure"] | has("required") | not)
 ' "$PASEO_HOME/config.json" >/dev/null
+# The base image moved @getpaseo/server's install prefix (npm-global <=0.21.1, monorepo COPY >=0.21.3).
+# /etc/paseo-server-entry names a file inside the package in every layout, so anchor resolution to it.
+entry="$(cat /etc/paseo-server-entry)"
+schema_js="$(dirname "$(dirname "$(dirname "$entry")")")/dist/server/server/persisted-config.js"
+test -f "$schema_js" || { echo "PersistedConfigSchema module not found at $schema_js (entry: $entry)" >&2; exit 1; }
 validate_config() {
   /usr/local/bin/node --input-type=module -e '
-import { PersistedConfigSchema } from "/usr/local/lib/node_modules/@getpaseo/server/dist/server/server/persisted-config.js";
 import { readFileSync } from "node:fs";
-const cfg = JSON.parse(readFileSync(process.argv[1], "utf8"));
+const { PersistedConfigSchema } = await import(process.argv[1]);
+const cfg = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const r = PersistedConfigSchema.safeParse(cfg);
 if (!r.success) {
   console.error(r.error.issues.map(i => i.path.join(".") + ": " + i.message).join("\n"));
   process.exit(1);
 }
-' "$1"
+' "$schema_js" "$1"
 }
 validate_config "$PASEO_HOME/config.json"
 # Strictness probe uses a never-schema'd key: upstream made "required" optional in 0.20.4.
