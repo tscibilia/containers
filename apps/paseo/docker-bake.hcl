@@ -6,7 +6,7 @@ variable "APP" {
 
 variable "VERSION" {
   // renovate: datasource=docker depName=ghcr.io/getpaseo/paseo
-  default = "0.21.3"
+  default = "0.21.4"
 }
 
 variable "OPENCODE_VERSION" {
@@ -16,12 +16,12 @@ variable "OPENCODE_VERSION" {
 
 variable "OMP_VERSION" {
   // renovate: datasource=npm depName=@oh-my-pi/pi-coding-agent
-  default = "19.6.0"
+  default = "19.6.1"
 }
 
 variable "MISE_VERSION" {
   // renovate: datasource=github-releases depName=jdx/mise
-  default = "v2026.12.7"
+  default = "v2026.12.8"
 }
 
 variable "BUN_IMAGE" {
@@ -35,7 +35,7 @@ variable "BUN_VERSION" {
 
 variable "PI_MEMINI_VERSION" {
   // renovate: datasource=npm depName=@eleboucher/pi-memini
-  default = "0.7.42"
+  default = "0.7.43"
 }
 
 variable "SOURCE" {
