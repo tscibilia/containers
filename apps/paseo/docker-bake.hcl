@@ -21,7 +21,7 @@ variable "OMP_VERSION" {
 
 variable "MISE_VERSION" {
   // renovate: datasource=github-releases depName=jdx/mise
-  default = "v2026.12.9"
+  default = "v2026.12.10"
 }
 
 variable "BUN_IMAGE" {
@@ -35,7 +35,7 @@ variable "BUN_VERSION" {
 
 variable "PI_MEMINI_VERSION" {
   // renovate: datasource=npm depName=@eleboucher/pi-memini
-  default = "0.7.45"
+  default = "0.7.46"
 }
 
 variable "SOURCE" {
