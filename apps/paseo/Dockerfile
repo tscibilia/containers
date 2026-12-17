@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=mirror.gcr.io/docker/dockerfile:1
 ARG VERSION
 ARG BUN_IMAGE
 ARG BUN_VERSION
