@@ -25,7 +25,7 @@ variable "MISE_VERSION" {
 }
 
 variable "BUN_IMAGE" {
-  default = "docker.io/oven/bun"
+  default = "mirror.gcr.io/oven/bun"
 }
 
 variable "BUN_VERSION" {
