@@ -16,7 +16,7 @@ variable "OPENCODE_VERSION" {
 
 variable "OMP_VERSION" {
   // renovate: datasource=npm depName=@oh-my-pi/pi-coding-agent
-  default = "19.6.1"
+  default = "19.7.0"
 }
 
 variable "MISE_VERSION" {
