@@ -16,12 +16,12 @@ variable "OPENCODE_VERSION" {
 
 variable "OMP_VERSION" {
   // renovate: datasource=npm depName=@oh-my-pi/pi-coding-agent
-  default = "19.7.0"
+  default = "19.7.1"
 }
 
 variable "MISE_VERSION" {
   // renovate: datasource=github-releases depName=jdx/mise
-  default = "v2026.12.11"
+  default = "v2026.12.12"
 }
 
 variable "BUN_IMAGE" {
