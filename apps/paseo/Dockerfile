@@ -19,7 +19,7 @@ ARG AKEYLESS_VERSION=1.158.0
 ARG MATTPOCOCK_SKILLS_VERSION=v1.3.2
 # The build fetches the pinned commit below, never the moving branch.
 # renovate-unlazy: datasource=github-digest depName=Leonxlnx/unlazy ref=main
-ARG UNLAZY_COMMIT=16671491f6679ad9378f52604d3bc2415b4120c7
+ARG UNLAZY_COMMIT=3abcc662f80b8b16cb98aad7a8aaeec50b978ad4
 ARG TARGETARCH
 
 USER root
