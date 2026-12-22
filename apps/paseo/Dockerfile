@@ -13,6 +13,8 @@ ARG MISE_VERSION
 ARG PI_MEMINI_VERSION
 # renovate: datasource=github-releases depName=cli/cli
 ARG GH_VERSION=2.108.0
+# renovate: datasource=gitea-releases depName=gitea/tea
+ARG TEA_VERSION=0.16.0
 # renovate: datasource=custom.akeyless depName=akeyless-cli
 ARG AKEYLESS_VERSION=1.158.0
 # renovate: datasource=github-tags depName=mattpocock/skills
@@ -76,6 +78,15 @@ RUN case "${TARGETARCH}" in \
     && install "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}/bin/gh" /usr/local/bin/gh \
     && rm -rf /tmp/gh.tar.gz "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}" \
     && gh --version
+
+RUN case "${TARGETARCH}" in \
+      'amd64') TEA_ARCH='amd64' ;; \
+      'arm64') TEA_ARCH='arm64' ;; \
+      *) echo "unsupported arch ${TARGETARCH}" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL "https://gitea.com/gitea/tea/releases/download/v${TEA_VERSION}/tea-${TEA_VERSION}-linux-${TEA_ARCH}" -o /usr/local/bin/tea \
+    && chmod 0755 /usr/local/bin/tea \
+    && /usr/local/bin/tea --version
 
 RUN case "${TARGETARCH}" in \
       'amd64') AKEYLESS_ARCH='amd64' ;; \

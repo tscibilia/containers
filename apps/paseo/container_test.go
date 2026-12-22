@@ -32,12 +32,15 @@ func Test(t *testing.T) {
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/mise", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/node", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/gh", "--version")
+	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/tea", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/bin/git", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/bin/rg", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/akeyless", "--version")
 
 	// The daemon must resolve node to the base image binary, never a mise shim.
 	helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", `test "$(command -v node)" = /usr/local/bin/node`)
+	// Paseo's Forgejo/Gitea service shells out to `tea` from PATH.
+	helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", `test "$(command -v tea)" = /usr/local/bin/tea`)
 	// No baked toolchain: repos provision their own tools through mise.
 	helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", "test ! -e /opt/mise")
 
