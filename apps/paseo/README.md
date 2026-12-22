@@ -37,9 +37,10 @@ baked toolset and the boot crash.
 
 ## Baseline (baked)
 
-Only universally-needed tools: `mise`, `git`, `curl`, `jq`, `rg`, `gh`, `bun`,
-and `node` for the daemon. Everything else (kubectl, flux, talosctl, sops,
-helm, go, python, ...) comes from the repo's `.mise.toml`.
+Only universally-needed tools: `mise`, `git`, `curl`, `jq`, `rg`, `gh`, `tea`,
+`bun`, and `node` for the daemon. `tea` backs Paseo's Forgejo/Gitea service.
+Everything else (kubectl, flux, talosctl, sops, helm, go, python, ...) comes
+from the repo's `.mise.toml`.
 
 The daemon's `node` is pinned to `/usr/local/bin/node`. A workspace-installed
 `node` shim on the shared PVC must never be able to shadow it and break boot.
