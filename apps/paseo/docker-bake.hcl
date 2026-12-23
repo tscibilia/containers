@@ -6,7 +6,7 @@ variable "APP" {
 
 variable "VERSION" {
   // renovate: datasource=docker depName=ghcr.io/getpaseo/paseo
-  default = "0.22.3"
+  default = "0.22.4"
 }
 
 variable "OPENCODE_VERSION" {
@@ -16,7 +16,7 @@ variable "OPENCODE_VERSION" {
 
 variable "OMP_VERSION" {
   // renovate: datasource=npm depName=@oh-my-pi/pi-coding-agent
-  default = "19.8.6"
+  default = "19.8.9"
 }
 
 variable "MISE_VERSION" {
