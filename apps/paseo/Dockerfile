@@ -16,7 +16,7 @@ ARG GH_VERSION=2.108.0
 # renovate: datasource=gitea-releases depName=gitea/tea
 ARG TEA_VERSION=0.16.0
 # renovate: datasource=custom.akeyless depName=akeyless-cli
-ARG AKEYLESS_VERSION=1.158.0
+ARG AKEYLESS_VERSION=1.159.0
 # renovate: datasource=github-tags depName=mattpocock/skills
 ARG MATTPOCOCK_SKILLS_VERSION=v1.3.2
 # The build fetches the pinned commit below, never the moving branch.
