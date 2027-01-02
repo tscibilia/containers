@@ -29,6 +29,7 @@ func Test(t *testing.T) {
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/omp", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/opencode", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/omp", "plugin", "list")
+	helpers.RequireFileExists(t, image, "/opt/omp-plugins/node_modules/@pathguided/modulator/package.json")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/mise", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/node", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/gh", "--version")
@@ -63,6 +64,8 @@ export PASEO_PASSWORD=test LITELLM_API_KEY=test GH_TOKEN=test MEMINI_API_KEY=tes
 export PASEO_START_CHECK=1
 /usr/local/bin/paseo-start
 test -f "$PASEO_HOME/config.json"
+# start.sh seeds /opt/omp-plugins into $HOME/.omp/plugins; modulator must ride along.
+grep -q '@pathguided/modulator' "$HOME/.omp/plugins/omp-plugins.lock.json"
 /usr/bin/jq -e '
   .pluginsEnabled == true
   and .plugins["mise-ensure"].source == "directory"

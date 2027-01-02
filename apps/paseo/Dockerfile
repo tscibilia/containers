@@ -11,6 +11,8 @@ ARG OPENCODE_VERSION
 ARG OMP_VERSION
 ARG MISE_VERSION
 ARG PI_MEMINI_VERSION
+# renovate-unlazy: datasource=github-digest depName=PathGuided/modulator ref=main
+ARG MODULATOR_COMMIT=80b2b6f9fece6f405a2f0c5a069dfae5305831cb
 # renovate: datasource=github-releases depName=cli/cli
 ARG GH_VERSION=2.108.0
 # renovate: datasource=gitea-releases depName=gitea/tea
@@ -149,7 +151,9 @@ ENV MISE_DATA_DIR=/home/paseo/.local/share/mise \
 ENV HOME=/opt/omp-home
 RUN mkdir -p /opt/omp-home \
     && omp plugin install "@eleboucher/pi-memini@${PI_MEMINI_VERSION}" \
+    && omp plugin install "https://github.com/PathGuided/modulator#${MODULATOR_COMMIT}" \
     && omp plugin list | grep -q "pi-memini" \
+    && omp plugin list | grep -q "@pathguided/modulator" \
     && mkdir -p /opt/omp-plugins \
     && cp -a /opt/omp-home/.omp/plugins/. /opt/omp-plugins/ \
     && chown -R 1000:1000 /opt/omp-plugins
