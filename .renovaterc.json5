@@ -25,10 +25,10 @@
     },
     {
       customType: "regex",
-      description: "Track the unlazy branch digest in Dockerfiles",
+      description: "Track branch digests in Dockerfiles",
       managerFilePatterns: ["/(^|/)Dockerfile$/"],
       matchStrings: [
-        "# renovate-unlazy: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) ref=(?<currentValue>\\S+)\\nARG UNLAZY_COMMIT=(?<currentDigest>\\S+)",
+        "# renovate-unlazy: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) ref=(?<currentValue>\\S+)\\nARG (?:UNLAZY_COMMIT|MODULATOR_COMMIT)=(?<currentDigest>\\S+)",
       ],
       versioningTemplate: "exact",
     },

@@ -29,6 +29,7 @@ func Test(t *testing.T) {
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/omp", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/opencode", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/opt/bun/bin/omp", "plugin", "list")
+	helpers.RequireCommandSucceeds(t, image, nil, "/bin/bash", "-ec", "/opt/bun/bin/omp plugin list | grep -q '@pathguided/modulator'")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/mise", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/node", "--version")
 	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/gh", "--version")
