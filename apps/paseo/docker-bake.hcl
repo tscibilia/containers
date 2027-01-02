@@ -21,7 +21,7 @@ variable "OMP_VERSION" {
 
 variable "MISE_VERSION" {
   // renovate: datasource=github-releases depName=jdx/mise
-  default = "v2027.1.0"
+  default = "v2027.1.1"
 }
 
 variable "BUN_IMAGE" {
